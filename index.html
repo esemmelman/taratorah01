@@ -27,9 +27,9 @@ section button:hover,button:focus-visible,.playing{background:#deefe7}
 @media(max-width:480px){body{padding:18px 8px}}</style>
 <header><div><b>TARATORAH &nbsp; / &nbsp; VAERA</b><h1>Exodus 8:1–18</h1></div>
 <nav><select id="jump" aria-label="Go to verse"></select><button id="sound">Enable hover audio</button></nav></header>
-<p id="note" role="status">Read right to left. Each pair shows Torah script first, then TaraTorah with vowels. Tap a pair to hear its recorded phrase.</p>
+<p id="note" role="status">Read right to left. Each pair shows Torah script first, then TaraTorah with vowels. Tap a pair to hear that word.</p>
 <div class="columns" dir="rtl"><div>Torah script</div><div>TaraTorah</div></div><main dir="rtl" lang="he"></main>
-<script src="words.js"></script>
+<script src="words.js?v=2"></script>
 <script>
 const audio=new Audio(), main=document.querySelector('main'), toggle=document.querySelector('#sound'), statusLine=document.querySelector('#note'), menu=document.querySelector('#jump')
 let active,enabled=true,timer
@@ -44,13 +44,13 @@ async function play(btn,id){
  stop()
  active=btn
  btn.classList.add('playing')
- if(audio.src!==clips[id])audio.src=clips[id]
+ if(audio.getAttribute('src')!==id)audio.src=id
  audio.currentTime=0
  try{
  await audio.play()
  if(active===btn){
  toggle.textContent=enabled?'Hover audio on':'Hover audio off'
- statusLine.textContent='Playing the TaraTorah phrase for '+btn.dataset.label+'. Tap either word to replay.'
+ statusLine.textContent='Playing '+btn.dataset.label+'. Tap either word to replay.'
  }
  }catch(e){
  if(e.name==='AbortError'||active!==btn)return
@@ -81,7 +81,7 @@ toggle.onclick=()=>{
  enabled=false
  stop()
  toggle.textContent='Hover audio off'
- statusLine.textContent='Tap either word in a pair to hear its phrase.'
+ statusLine.textContent='Tap either word in a pair to hear the word.'
  }else{
  enabled=true
  document.getElementById(menu.value).firstChild.click()
