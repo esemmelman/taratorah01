@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exodus 8 · TaraTorah</title>
+<style>
+@font-face{font-family:scrollText;src:url(/taramenu/torah/fonts/StamAshkenazCLM.ttf)}
+@font-face{font-family:reading;src:url(/taramenu/torah/fonts/taamey-frank/TTF/TaameyFrankCLM-Medium.ttf)}
+*{box-sizing:border-box}
+body{margin:auto;padding:32px 4vw;max-width:1200px;background:#faf8f1;color:#172f32;font:16px/1.5 system-ui}
+header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}
+b{letter-spacing:.15em;font-size:12px;color:#936437}
+h1{font:normal clamp(32px,5vw,52px) Georgia;margin:6px 0}
+button,select{cursor:pointer;font:inherit;border:1px solid #c8d4ce;background:white;border-radius:9px;padding:9px 14px;color:inherit}
+#sound{background:#155752;color:white}
+p{margin:12px 0 24px}
+section{border-top:1px solid #d9d7cb;padding:18px 0;display:flex;gap:8px;flex-wrap:wrap;scroll-margin:12px}
+section button{display:flex;align-items:center;gap:11px;font:clamp(26px,3vw,34px)/1.5 reading;padding:6px 12px;background:#fffefa;border-color:#e7e2d6}
+i{font:normal .88em scrollText;border-left:1px solid #dfdacf;padding-left:11px;color:#201e1a}
+span{color:#12605c}
+strong{font:bold 15px system-ui;background:#185852;color:white;padding:6px 9px;border-radius:6px}
+section button:hover,button:focus-visible,.playing{background:#deefe7;border-color:#438379}
+@media(max-width:480px){body{padding:18px 10px}section button{gap:7px;padding:6px 8px}i{padding-left:7px}}
+</style>
+<header><div><b>TARATORAH &nbsp; / &nbsp; VAERA</b><h1>Exodus 8:1–18</h1></div>
+<nav><select id="jump" aria-label="Go to verse"></select><button id="sound">Enable hover audio</button></nav></header>
+<p id="note" role="status">Read right to left. Each pair shows Torah script first, then TaraTorah with vowels. Tap a pair to hear its recorded phrase.</p>
+<main dir="rtl" lang="he"></main>
+<script src="words.js"></script>
+<script>
+const audio=new Audio(), main=document.querySelector('main'), toggle=document.querySelector('#sound'), statusLine=document.querySelector('#note'), menu=document.querySelector('#jump')
+let active,enabled=true,timer
+function stop(){
+ clearTimeout(timer)
+ audio.pause()
+ active?.classList.remove('playing')
+ active=null
+}
+audio.onended=stop
+async function play(btn,id){
+ stop()
+ active=btn
+ btn.classList.add('playing')
+ if(audio.src!==clips[id])audio.src=clips[id]
+ audio.currentTime=0
+ try{
+ await audio.play()
+ if(active===btn){
+ toggle.textContent=enabled?'Hover audio on':'Hover audio off'
+ statusLine.textContent='Playing the TaraTorah phrase for '+btn.dataset.label+'. Tap either word to replay.'
+ }
+ }catch(e){
+ if(e.name==='AbortError'||active!==btn)return
+ stop()
+ statusLine.textContent=e.name==='NotAllowedError'?'Click Enable hover audio or tap a word to start playback.':'Audio unavailable. Tap the word to retry.'
+ }
+}
+verses.forEach((row,i)=>{
+ const section=document.createElement('section')
+ section.id='v'+(i+1)
+ menu.add(new Option('Verse '+(i+1),section.id))
+ row.forEach(([bare,vowels,id],j)=>{
+ const btn=document.createElement('button')
+ btn.dataset.label='Exodus 8:'+(i+1)+' · '+vowels
+ btn.innerHTML=(j?'':'<strong>'+(i+1)+'</strong>')+'<i>'+bare+'</i><span>'+vowels+'</span>'
+ btn.onclick=()=>play(btn,id)
+ btn.onpointerenter=e=>{
+ if(enabled&&e.pointerType==='mouse')timer=setTimeout(()=>play(btn,id),160)
+ }
+ btn.onpointerleave=()=>clearTimeout(timer)
+ section.append(btn)
+ })
+ main.append(section)
+})
+menu.onchange=()=>document.getElementById(menu.value).scrollIntoView()
+toggle.onclick=()=>{
+ if(toggle.textContent==='Hover audio on'){
+ enabled=false
+ stop()
+ toggle.textContent='Hover audio off'
+ statusLine.textContent='Tap either word in a pair to hear its phrase.'
+ }else{
+ enabled=true
+ document.getElementById(menu.value).firstChild.click()
+ }
+}
+</script></html>
