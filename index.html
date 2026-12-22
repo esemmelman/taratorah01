@@ -11,7 +11,6 @@ header{justify-content:space-between}
 b{letter-spacing:.15em;font-size:12px;color:#936437}
 h1{font:normal clamp(32px,5vw,52px) Georgia;margin:6px 0}
 button,select{cursor:pointer;font:inherit;border:1px solid #c8d4ce;background:white;border-radius:9px;padding:9px 14px;color:inherit}
-#sound{background:#155752;color:white}
 header{margin-bottom:20px}
 main{max-width:460px;margin:auto}
 section button{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}
@@ -25,15 +24,14 @@ strong{position:absolute;right:4px;font:bold 13px system-ui;background:#185852;c
 section button:hover,button:focus-visible,.playing{background:#deefe7}
 @media(max-width:480px){body{padding:18px 8px}}</style>
 <header><div><b>TARATORAH &nbsp; / &nbsp; VAERA</b><h1>Exodus 8:1–18</h1></div>
-<nav><select id="jump" aria-label="Go to verse"></select><button id="sound">Enable hover audio</button></nav></header>
+<nav><select id="jump" aria-label="Go to verse"></select></nav></header>
 <div id="note" role="status"></div>
 <main dir="rtl" lang="he"></main>
 <script src="words.js?v=2"></script>
 <script>
-const audio=new Audio(), main=document.querySelector('main'), toggle=document.querySelector('#sound'), statusLine=document.querySelector('#note'), menu=document.querySelector('#jump')
-let active,enabled=true,timer
+const audio=new Audio(), main=document.querySelector('main'), statusLine=document.querySelector('#note'), menu=document.querySelector('#jump')
+let active
 function stop(){
- clearTimeout(timer)
  audio.pause()
  active?.classList.remove('playing')
  active=null
@@ -47,14 +45,11 @@ async function play(btn,id){
  audio.currentTime=0
  try{
  await audio.play()
- if(active===btn){
- toggle.textContent=enabled?'Hover audio on':'Hover audio off'
- statusLine.textContent=''
- }
+ if(active===btn)statusLine.textContent=''
  }catch(e){
  if(e.name==='AbortError'||active!==btn)return
  stop()
- statusLine.textContent=e.name==='NotAllowedError'?'Click Enable hover audio or tap a word to start playback.':'Audio unavailable. Tap the word to retry.'
+ statusLine.textContent='Audio unavailable. Click or tap the word to retry.'
  }
 }
 verses.forEach((row,i)=>{
@@ -66,25 +61,10 @@ verses.forEach((row,i)=>{
  btn.dataset.label='Exodus 8:'+(i+1)+' · '+vowels
  btn.innerHTML=(j?'':'<strong>'+(i+1)+'</strong>')+'<i>'+bare+'</i><span>'+vowels+'</span>'
  btn.onclick=()=>play(btn,id)
- btn.onpointerenter=e=>{
- if(enabled&&e.pointerType==='mouse')timer=setTimeout(()=>play(btn,id),160)
- }
- btn.onpointerleave=()=>clearTimeout(timer)
  section.append(btn)
  })
  main.append(section)
 })
 menu.onchange=()=>document.getElementById(menu.value).scrollIntoView()
-toggle.onclick=()=>{
- if(toggle.textContent==='Hover audio on'){
- enabled=false
- stop()
- toggle.textContent='Hover audio off'
- statusLine.textContent=''
- }else{
- enabled=true
- document.getElementById(menu.value).firstChild.click()
- }
-}
 </script></html>
 
